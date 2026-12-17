@@ -1,0 +1,15 @@
+node_modules
+.next
+out
+.env*
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+.vercel
+
+# Tooling and internal notes — keep these out of the public repo
+.claude
+.impeccable
+.agents
+REVIEW.md
+AGENTS.md

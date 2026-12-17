@@ -1,0 +1,3 @@
+Archivo — Copyright 2020 The Archivo Project Authors. JetBrains Mono — Copyright 2020 The JetBrains Mono Project Authors.
+Both licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
+Files taken from the @fontsource-variable packages.

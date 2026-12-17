@@ -1,0 +1,319 @@
+@import 'tailwindcss';
+
+/* ── Tokens: the lockpicking bench, in stone grey ──────────
+   Warm grey ground, warm ink type, panels a shade lighter.
+   Brass = the attack side and primary actions. Teal = detection and verified.
+   Lanyard yellow lives only on the strap and the badge. */
+@theme {
+  --color-paper: #c6c1be;      /* page ground: warm stone grey */
+  --color-hero: #bab9b7;       /* hero ground, under the curved shapes */
+  --color-curve: #a3a2a0;      /* hero's large curved shape */
+  --color-plate: #d6d2cf;      /* raised panels, a step lighter than the ground */
+  --color-plate-hi: #cfcac7;   /* hover / pressed */
+  --color-line: #aca7a3;       /* hairlines */
+  --color-steel: #66615c;      /* quiet strokes, 3.4:1 on paper */
+  --color-ink: #1f1c17;        /* text, 9.5:1 on paper */
+  --color-ink-dim: #3f3a33;    /* secondary text, 6.3:1 on paper, 5.8:1 on hero */
+  --color-brass: #5e420f;      /* attack, primary action, 5.2:1 on paper */
+  --color-teal: #1b4a3f;       /* detection, verified, 5.6:1 on paper */
+  --color-lanyard: #f5c518;
+
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-color: var(--color-steel) var(--color-paper);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+  @media (pointer: fine) {
+    html { overscroll-behavior: none; }
+  }
+  body {
+    overflow-x: clip;
+    font-family: var(--font-sans);
+    font-size: 1.0625rem; /* 17px */
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  p, li, dd { text-wrap: pretty; }
+  h1, h2, h3, h4 { text-wrap: balance; }
+  ::selection { background: var(--color-lanyard); color: var(--color-ink); }
+  :focus-visible {
+    outline: 2px solid var(--color-brass);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+  [id] { scroll-margin-top: 5rem; }
+  a, button, summary { touch-action: manipulation; }
+  summary { cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  code, kbd, samp, pre { font-family: var(--font-mono); }
+}
+
+@layer components {
+  .shell {
+    width: 100%;
+    max-width: 86rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+  }
+
+  /* Stamped type: the expanded cut is used for the hero statement and section titles only. */
+  .stamp {
+    font-stretch: 118%;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.02;
+  }
+
+  /* Machined plate: flat steel, one hairline bevel catching light on the top edge. */
+  .plate {
+    background: var(--color-plate);
+    border: 1px solid var(--color-line);
+    border-radius: 10px;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 14px 30px -22px rgb(40 32 24 / 0.4);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 3rem;
+    padding: 0 1.35rem;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: background-color 160ms var(--ease-out-quart), color 160ms var(--ease-out-quart),
+      box-shadow 160ms var(--ease-out-quart), transform 120ms var(--ease-out-quart);
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-brass {
+    background: var(--color-brass);
+    color: var(--color-paper);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 10px 22px -14px rgb(133 96 29 / 0.55);
+  }
+  .btn-brass:hover { background: #4a330a; }
+  .btn-line { color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-steel); }
+  .btn-line:hover { background: var(--color-plate-hi); box-shadow: inset 0 0 0 1px var(--color-ink-dim); }
+
+  .link {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    text-decoration-color: var(--color-steel);
+    transition: color 160ms var(--ease-out-quart), text-decoration-color 160ms var(--ease-out-quart);
+  }
+  .link:hover { color: var(--color-ink); text-decoration-color: var(--color-brass); }
+
+  /* One orchestrated load moment for the hero copy. */
+  .enter { animation: enter 900ms var(--ease-out-expo) both; animation-delay: var(--d, 0ms); }
+  @keyframes enter { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+}
+
+/* Hero backdrop: large soft curves drifting very slowly, leaning away from the pointer. */
+.parallax {
+  transform: translate(calc(var(--mx, 0) * var(--depth) * -1), calc(var(--my, 0) * var(--depth) * -0.7));
+  transition: transform 900ms var(--ease-out-expo);
+}
+
+/* ── Hover feedback ─────────────────────────────────────── */
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(1px); }
+.btn-brass:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 14px 26px -12px rgb(94 66 15 / 0.6); }
+
+/* nav links: an ink line grows from the left */
+.nav-link { position: relative; }
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0.75rem; right: 0.75rem; bottom: 0.6rem;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 260ms var(--ease-out-quart);
+}
+.nav-link:hover::after { transform: scaleX(1); }
+
+/* case files: the row's evidence plate lifts, the title shifts, the side dot grows */
+.case-row .plate { transition: transform 320ms var(--ease-out-quart), box-shadow 320ms var(--ease-out-quart); }
+.case-row:hover .plate {
+  transform: translateY(-4px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 24px 40px -24px rgb(40 32 24 / 0.55);
+}
+.case-row h3 { transition: transform 320ms var(--ease-out-quart); }
+.case-row:hover h3 { transform: translateX(6px); }
+.case-row .side-dot { transition: transform 260ms var(--ease-out-quart); }
+.case-row:hover .side-dot { transform: scale(1.6); }
+
+/* experience and credential rows: a soft tint slides in */
+.hover-row { transition: background-color 220ms var(--ease-out-quart); }
+.hover-row:hover { background-color: rgb(255 255 255 / 0.16); }
+
+.curve-drift { animation: curve-drift 38s ease-in-out infinite alternate; transform-origin: 100% 0%; }
+.curve-drift-2 { animation: curve-drift-2 46s ease-in-out infinite alternate; transform-origin: 100% 0%; }
+@keyframes curve-drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(-2.5%, 2%) scale(1.04); } }
+@keyframes curve-drift-2 { from { transform: translate(0, 0) scale(1); } to { transform: translate(2%, -1.5%) scale(0.97); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .enter, .curve-drift, .curve-drift-2 { animation: none; }
+  .parallax, .case-row .plate, .case-row h3, .case-row .side-dot, .nav-link::after, .btn { transition: none; }
+  .case-row:hover .plate, .case-row:hover h3, .btn:hover { transform: none; }
+}
+
+/* ── Scroll reveal ─────────────────────────────────────── */
+@layer base {
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.7s var(--ease-out-expo), transform 0.7s var(--ease-out-expo);
+  }
+  [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-reveal],
+    [data-reveal].is-visible {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+}
+
+/* ── Hero: dark panel with film grain ──────────────────── */
+.hero-dark {
+  /* Dark sibling of the page's warm-grey palette, so the hero reads as
+     part of the same surface rather than a separate brown panel. */
+  background:
+    radial-gradient(900px 640px at 70% 18%, #2e2b24, transparent 62%),
+    linear-gradient(180deg, #262320 0%, #1f1d18 70%, #2a2722 100%);
+  color: #f0e5c8;
+}
+.hero-dark::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgba(240, 229, 200, 0.14) 1px, transparent 1.5px);
+  background-size: 24px 24px;
+  opacity: 0.55;
+  -webkit-mask-image: radial-gradient(120% 92% at 70% 42%, transparent 32%, black 86%);
+  mask-image: radial-gradient(120% 92% at 70% 42%, transparent 32%, black 86%);
+}
+.hero-grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 0 0 0 -0.6'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+/* ── Cohesive page background ───────────────────────────── */
+.site-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+  background:
+    radial-gradient(1100px 760px at 72% -8%, color-mix(in oklab, var(--color-plate) 85%, white 12%), transparent 60%),
+    radial-gradient(1000px 900px at -8% 108%, color-mix(in oklab, var(--color-curve) 55%, transparent), transparent 55%),
+    linear-gradient(180deg, color-mix(in oklab, var(--color-paper) 92%, white), color-mix(in oklab, var(--color-paper) 82%, var(--color-curve)));
+}
+.site-bg::before {
+  content: '';
+  position: absolute;
+  inset: -20% -10%;
+  background: radial-gradient(60% 40% at 80% 30%, color-mix(in oklab, var(--color-plate) 70%, transparent), transparent 70%);
+  transform: rotate(-8deg);
+}
+.site-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--color-ink) 24%, transparent) 1px, transparent 1.5px);
+  background-size: 24px 24px;
+  opacity: 0.07;
+}
+
+/* ── Apple-style glassmorphism buttons ──────────────────── */
+.btn-glass {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.65rem;
+  background: color-mix(in oklab, var(--color-plate) 50%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.15);
+  backdrop-filter: blur(12px) saturate(1.15);
+  border: 1px solid color-mix(in oklab, var(--color-ink) 12%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 22px -16px rgba(0, 0, 0, 0.5);
+  color: var(--color-ink);
+  transition: transform 0.22s var(--ease-out-expo), box-shadow 0.22s var(--ease-out-expo), background 0.22s;
+}
+.btn-glass:hover {
+  transform: translateY(-2px);
+  background: color-mix(in oklab, var(--color-plate) 72%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 16px 30px -16px rgba(0, 0, 0, 0.55);
+}
+.btn-glass:active { transform: translateY(0); }
+
+/* glass on the dark hero */
+.btn-glass-dark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.65rem;
+  background: rgba(240, 229, 200, 0.10);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  backdrop-filter: blur(12px) saturate(1.1);
+  border: 1px solid rgba(240, 229, 200, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 26px -16px rgba(0, 0, 0, 0.6);
+  color: #f0e5c8;
+  transition: transform 0.22s var(--ease-out-expo), box-shadow 0.22s var(--ease-out-expo), background 0.22s;
+}
+.btn-glass-dark:hover {
+  transform: translateY(-2px);
+  background: rgba(240, 229, 200, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 18px 34px -16px rgba(0, 0, 0, 0.65);
+}
+.btn-glass-dark:active { transform: translateY(0); }
+
+/* gold primary with a glass sheen */
+.btn-gold {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.65rem;
+  background: var(--color-lanyard);
+  color: var(--color-ink);
+  font-weight: 600;
+  border: 1px solid color-mix(in oklab, var(--color-lanyard) 70%, black 10%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 10px 26px -14px rgba(245, 197, 24, 0.5);
+  transition: transform 0.22s var(--ease-out-expo), box-shadow 0.22s var(--ease-out-expo), filter 0.22s;
+}
+.btn-gold:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 18px 34px -14px rgba(245, 197, 24, 0.6);
+}
+.btn-gold:active { transform: translateY(0); }
